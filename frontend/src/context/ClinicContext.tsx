@@ -7,7 +7,8 @@ import {
   INITIAL_STUDENTS, INITIAL_QUEUE, INITIAL_INVENTORY, INITIAL_BEDS, INITIAL_CERTIFICATES,
   INITIAL_DORM_CLUSTERS, INITIAL_BLOOD_DONORS, INITIAL_AMBULANCE_UNITS, calculateNews2Score
 } from '../data/initialData';
-import type { translations, Language } from '../translations/i18n';
+import { translations } from '../translations/i18n';
+import type { Language } from '../translations/i18n';
 
 interface ClinicContextType {
   language: Language;
