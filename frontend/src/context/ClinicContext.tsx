@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import {
+import type  {
   Student, QueueEntry, InventoryItem, WardBed, MedicalCertificate, ActiveTab, TriagePriority, Vitals,
   ConsultationRecord, LabTestItem, CampusOutbreakZone, BloodDonorRecord, AmbulanceUnit, AiClinicalAssessment
 } from '../types/clinic';
@@ -7,7 +7,7 @@ import {
   INITIAL_STUDENTS, INITIAL_QUEUE, INITIAL_INVENTORY, INITIAL_BEDS, INITIAL_CERTIFICATES,
   INITIAL_DORM_CLUSTERS, INITIAL_BLOOD_DONORS, INITIAL_AMBULANCE_UNITS, calculateNews2Score
 } from '../data/initialData';
-import { translations, Language } from '../translations/i18n';
+import type { translations, Language } from '../translations/i18n';
 
 interface ClinicContextType {
   language: Language;

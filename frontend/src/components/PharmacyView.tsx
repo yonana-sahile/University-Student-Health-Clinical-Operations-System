@@ -12,7 +12,7 @@ import {
   ShieldCheck,
   RefreshCw
 } from 'lucide-react';
-import { PrescriptionItem } from '../types/clinic';
+import type { PrescriptionItem } from '../types/clinic';
 
 export const PharmacyView: React.FC = () => {
   const { queue, inventory, dispenseMedication, adjustInventoryStock, language, t } = useClinic();

@@ -9,7 +9,7 @@ import {
   Microscope,
   FileText
 } from 'lucide-react';
-import { LabTestItem } from '../types/clinic';
+import type { LabTestItem } from '../types/clinic';
 
 export const LaboratoryView: React.FC = () => {
   const { queue, updateLabResult, language, t } = useClinic();

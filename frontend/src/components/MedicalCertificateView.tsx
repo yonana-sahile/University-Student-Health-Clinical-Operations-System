@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useClinic } from '../context/ClinicContext';
-import { MedicalCertificate } from '../types/clinic';
+import type { MedicalCertificate } from '../types/clinic';
 import {
   FileCheck2,
   Search,

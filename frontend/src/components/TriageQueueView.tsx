@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useClinic } from '../context/ClinicContext';
-import { QueueStatus, TriagePriority, Vitals } from '../types/clinic';
+import type { QueueStatus, TriagePriority, Vitals } from '../types/clinic';
 import {
   Search,
   Clock,

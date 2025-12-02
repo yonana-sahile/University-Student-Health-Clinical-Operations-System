@@ -20,7 +20,7 @@ import {
   Sparkles,
   Activity
 } from 'lucide-react';
-import { PrescriptionItem, LabTestItem } from '../types/clinic';
+import type { PrescriptionItem, LabTestItem } from '../types/clinic';
 import { SmartClinicalAiModal } from './SmartClinicalAiModal';
 
 interface DoctorConsultationViewProps {
