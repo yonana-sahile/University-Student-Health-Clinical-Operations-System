@@ -60,7 +60,6 @@ export const ClinicProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [aiClinicalLoading, setAiClinicalLoading] = useState(false);
   const [activeAiAssessment, setActiveAiAssessment] = useState<AiClinicalAssessment | null>(null);
 
-  // START WITH EMPTY ARRAYS (No more mock data!)
   const [students, setStudents] = useState<Student[]>([]);
   const [queue, setQueue] = useState<QueueEntry[]>([]);
   const [inventory, setInventory] = useState<InventoryItem[]>([]);
@@ -92,7 +91,6 @@ export const ClinicProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const t = translations[language];
   const selectedQueueEntry = queue.find(q => q.id === selectedQueueId) || queue[0] || null;
 
-  // --- EVERY MUTATION NOW TRIGGERS A REFRESH FROM THE BACKEND TO ENSURE SYNC ---
   const refreshData = () => {
     fetch('/api/data/')
       .then(res => res.json())
@@ -108,13 +106,21 @@ export const ClinicProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       });
   };
 
+  // FIXED: Added optimistic state update
   const registerStudent = (studentData: Omit<Student, 'id'>): Student => {
     const newStudent: Student = { ...studentData, id: `stu-${Date.now()}` };
+
+    // Update React state IMMEDIATELY so the queue can find them
+    setStudents(prev => [newStudent, ...prev]);
+
+    // Send to Django in the background
     fetch('/api/students/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(newStudent) })
       .then(() => refreshData());
+
     return newStudent;
   };
 
+  // FIXED: Added optimistic state update
   const addToQueue = (studentId: string, priority: TriagePriority, complaint: string, vitals?: Vitals): QueueEntry => {
     const student = students.find(s => s.id === studentId || s.studentId === studentId);
     if (!student) throw new Error('Student not found');
@@ -128,8 +134,15 @@ export const ClinicProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       arrivedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       estimatedWaitMinutes: priority === 'EMERGENCY' || news2.riskLevel === 'HIGH' ? 0 : priority === 'URGENT' ? 8 : 18
     };
+
+    // Update React state IMMEDIATELY
+    setQueue(prev => [newEntry, ...prev]);
+    setSelectedQueueId(newEntry.id);
+
+    // Send to Django in the background
     fetch('/api/queue/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(newEntry) })
       .then(() => refreshData());
+
     return newEntry;
   };
 
