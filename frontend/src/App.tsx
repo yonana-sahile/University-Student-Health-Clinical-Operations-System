@@ -14,6 +14,10 @@ import { StudentPortalView } from './components/StudentPortalView';
 import { NewStudentModal } from './components/NewStudentModal';
 import { ExcuseSlipModal } from './components/ExcuseSlipModal';
 
+// NEW IMPORTS FOR ADMIN
+import { LoginView } from './components/LoginView';
+import { AdminDashboardView } from './components/AdminDashboardView';
+
 function ClinicMain() {
   const { activeTab, language } = useClinic();
   const [isRegisterOpen, setIsRegisterOpen] = useState(false);
@@ -73,6 +77,11 @@ function ClinicMain() {
 
         {activeTab === 'STUDENT_PORTAL' && (
           <StudentPortalView />
+        )}
+
+        {/* --- NEW ADMIN ROUTE --- */}
+        {activeTab === 'ADMIN' && (
+          localStorage.getItem('mau_admin_token') ? <AdminDashboardView /> : <LoginView />
         )}
       </main>
 
