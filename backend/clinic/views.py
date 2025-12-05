@@ -1,5 +1,6 @@
 from django.shortcuts import render
-from rest_framework.decorators import api_view
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from .models import *
 from .serializers import *
@@ -19,6 +20,9 @@ def get_all_data(request):
         'dormClusters': CampusOutbreakZoneSerializer(CampusOutbreakZone.objects.all(), many=True).data,
         'bloodDonors': BloodDonorRecordSerializer(BloodDonorRecord.objects.all(), many=True).data,
         'ambulances': AmbulanceUnitSerializer(AmbulanceUnit.objects.all(), many=True).data,
+        # NEW DYNAMIC DATA:
+        'doctors': DoctorSerializer(Doctor.objects.all(), many=True).data,
+        'departments': DepartmentSerializer(Department.objects.all(), many=True).data,
     }
     return Response(data)
 
@@ -34,6 +38,8 @@ def seed_data(request):
     CampusOutbreakZone.objects.all().delete()
     BloodDonorRecord.objects.all().delete()
     AmbulanceUnit.objects.all().delete()
+    Doctor.objects.all().delete()
+    Department.objects.all().delete()
 
     # Insert new data from React
     for s in request.data.get('students', []): Student.objects.create(**s)
@@ -44,6 +50,8 @@ def seed_data(request):
     for d in request.data.get('dormClusters', []): CampusOutbreakZone.objects.create(**d)
     for bd in request.data.get('bloodDonors', []): BloodDonorRecord.objects.create(**bd)
     for a in request.data.get('ambulances', []): AmbulanceUnit.objects.create(**a)
+    for doc in request.data.get('doctors', []): Doctor.objects.create(**doc)
+    for dept in request.data.get('departments', []): Department.objects.create(**dept)
 
     return Response({'status': 'Database Seeded Successfully'})
 
@@ -54,9 +62,7 @@ def add_student(request):
     if not student_id:
         return Response({"error": "Student ID is required"}, status=400)
 
-    # Strip 'id' from the defaults to prevent Primary Key update crash
     defaults = {k: v for k, v in request.data.items() if k != 'id'}
-
     obj, created = Student.objects.update_or_create(
         studentId=student_id,
         defaults=defaults
@@ -70,9 +76,7 @@ def add_to_queue(request):
     if not queue_id:
         return Response({"error": "Queue ID is required"}, status=400)
 
-    # Strip 'id' from the defaults to prevent Primary Key update crash
     defaults = {k: v for k, v in request.data.items() if k != 'id'}
-
     obj, created = QueueEntry.objects.update_or_create(
         id=queue_id,
         defaults=defaults
@@ -92,9 +96,7 @@ def add_certificate(request):
     if not cert_id:
         return Response({"error": "Certificate ID is required"}, status=400)
 
-    # Strip 'id' from the defaults to prevent Primary Key update crash
     defaults = {k: v for k, v in request.data.items() if k != 'id'}
-
     obj, created = MedicalCertificate.objects.update_or_create(
         id=cert_id,
         defaults=defaults
@@ -130,6 +132,40 @@ def update_dorm(request, pk):
 def update_ambulance(request, pk):
     AmbulanceUnit.objects.filter(id=pk).update(**request.data)
     return Response({'status': 'updated'})
+
+
+# --- ADMIN CRUD ENDPOINTS (PROTECTED BY JWT) ---
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def add_doctor(request):
+    doc_id = request.data.get('id')
+    defaults = {k: v for k, v in request.data.items() if k != 'id'}
+    obj, created = Doctor.objects.update_or_create(id=doc_id, defaults=defaults)
+    return Response(DoctorSerializer(obj).data)
+
+
+@api_view(['DELETE'])
+@permission_classes([IsAuthenticated])
+def delete_doctor(request, pk):
+    Doctor.objects.filter(id=pk).delete()
+    return Response({'status': 'deleted'})
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def add_department(request):
+    dept_id = request.data.get('id')
+    defaults = {k: v for k, v in request.data.items() if k != 'id'}
+    obj, created = Department.objects.update_or_create(id=dept_id, defaults=defaults)
+    return Response(DepartmentSerializer(obj).data)
+
+
+@api_view(['DELETE'])
+@permission_classes([IsAuthenticated])
+def delete_department(request, pk):
+    Department.objects.filter(id=pk).delete()
+    return Response({'status': 'deleted'})
 
 
 # --- AI ENDPOINTS ---
