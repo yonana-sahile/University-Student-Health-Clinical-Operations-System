@@ -1,4 +1,4 @@
-export type TriagePriority = 'EMERGENCY' | 'URGENT' | 'STANDARD';
+export type TriagePriority = 'EMERGENCY' | 'URGENT' | 'STANDARD' | (string & {});
 
 export type QueueStatus =
   | 'WAITING_TRIAGE'
