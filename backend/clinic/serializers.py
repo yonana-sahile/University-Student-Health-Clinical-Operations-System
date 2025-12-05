@@ -41,7 +41,7 @@ class AmbulanceUnitSerializer(serializers.ModelSerializer):
         model = AmbulanceUnit
         fields = '__all__'
 
-# --- NEW DYNAMIC SERIALIZERS ---
+# --- DYNAMIC SERIALIZERS ---
 
 class DoctorSerializer(serializers.ModelSerializer):
     class Meta:
@@ -51,4 +51,19 @@ class DoctorSerializer(serializers.ModelSerializer):
 class DepartmentSerializer(serializers.ModelSerializer):
     class Meta:
         model = Department
+        fields = '__all__'
+
+class LabTestSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = LabTest
+        fields = '__all__'
+
+class HospitalSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Hospital
+        fields = '__all__'
+
+class DiagnosisPresetSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = DiagnosisPreset
         fields = '__all__'
