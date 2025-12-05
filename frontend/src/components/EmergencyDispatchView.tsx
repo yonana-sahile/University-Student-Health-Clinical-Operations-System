@@ -22,6 +22,7 @@ export const EmergencyDispatchView: React.FC = () => {
     broadcastBloodAlert,
     dispatchAmbulance,
     resetAmbulanceStatus,
+    hospitals, // <-- ADDED DYNAMIC HOSPITALS
     language,
     t
   } = useClinic();
@@ -33,8 +34,15 @@ export const EmergencyDispatchView: React.FC = () => {
   const [dispatchModalAmbId, setDispatchModalAmbId] = useState<string | null>(null);
   const [dispStudentName, setDispStudentName] = useState('Kidus Yohannes Assefa');
   const [dispStudentId, setDispStudentId] = useState('MAU/UGR/12988/14');
-  const [dispDestination, setDispDestination] = useState('Dessie Comprehensive Specialized Hospital');
+  const [dispDestination, setDispDestination] = useState(''); // <-- Default to empty
   const [dispCondition, setDispCondition] = useState('Severe dehydration, hypovolemia, emergency IV infusion en route');
+
+  // Set default hospital dynamically when the list loads
+  React.useEffect(() => {
+    if (hospitals.length > 0 && !dispDestination) {
+      setDispDestination(hospitals[0].name);
+    }
+  }, [hospitals, dispDestination]);
 
   const filteredDonors = bloodDonors.filter(donor => {
     if (selectedBloodGroup === 'ALL') return true;
@@ -328,14 +336,16 @@ export const EmergencyDispatchView: React.FC = () => {
 
               <div>
                 <label className="font-semibold text-slate-700">Receiving Referral Hospital</label>
+                {/* DYNAMIC HOSPITAL SELECTION */}
                 <select
                   value={dispDestination}
                   onChange={(e) => setDispDestination(e.target.value)}
                   className="mt-1 w-full rounded border border-slate-200 px-3 py-2 text-slate-900"
                 >
-                  <option value="Dessie Comprehensive Specialized Hospital">Dessie Comprehensive Specialized Hospital</option>
-                  <option value="Tulu Awulia Primary Hospital">Tulu Awulia Primary Hospital</option>
-                  <option value="Kombolcha General Hospital">Kombolcha General Hospital</option>
+                  {hospitals.length === 0 && <option value="">Loading hospitals...</option>}
+                  {hospitals.map(hosp => (
+                    <option key={hosp.id} value={hosp.name}>{hosp.name}</option>
+                  ))}
                 </select>
               </div>
 

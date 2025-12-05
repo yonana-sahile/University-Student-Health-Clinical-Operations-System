@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useClinic } from '../context/ClinicContext';
 import { FileCheck2, X, Award } from 'lucide-react';
 
@@ -13,7 +13,8 @@ export const ExcuseSlipModal: React.FC<ExcuseSlipModalProps> = ({
   onClose,
   defaultStudentId
 }) => {
-  const { students, issueCertificate, setActiveTab, language } = useClinic();
+  // ADDED DYNAMIC DOCTORS
+  const { students, doctors, issueCertificate, setActiveTab, language } = useClinic();
 
   const [studentId, setStudentId] = useState(defaultStudentId || students[0]?.studentId || '');
   const [purpose, setPurpose] = useState<'MID_TERM_EXAM' | 'FINAL_EXAM' | 'CLASS_ABSENCE' | 'LAB_PRACTICAL' | 'SPORTS_EXEMPTION'>('MID_TERM_EXAM');
@@ -21,9 +22,18 @@ export const ExcuseSlipModal: React.FC<ExcuseSlipModalProps> = ({
   const [diagnosis, setDiagnosis] = useState('Acute Enteric (Typhoid) Fever');
   const [daysGranted, setDaysGranted] = useState(3);
   const [remarks, setRemarks] = useState('Advised complete bed rest in campus infirmary. Makeup examination recommended.');
-  const [doctorName, setDoctorName] = useState('Dr. Melaku Tefera');
-  const [doctorTitle, setDoctorTitle] = useState('Campus Medical Director (MD)');
+
+  // DYNAMIC DOCTOR SELECTION
+  const [doctorName, setDoctorName] = useState('');
+  const [doctorTitle, setDoctorTitle] = useState('');
   const [doctorLicenseNo, setDoctorLicenseNo] = useState('MOH/ETH/2019/4182');
+
+  // Set default doctor dynamically
+  useEffect(() => {
+    if (doctors.length > 0 && !doctorName) {
+      setDoctorName(`${doctors[0].name} (${doctors[0].title})`);
+    }
+  }, [doctors, doctorName]);
 
   if (!isOpen) return null;
 
@@ -47,6 +57,9 @@ export const ExcuseSlipModal: React.FC<ExcuseSlipModalProps> = ({
       SPORTS_EXEMPTION: `Medical Exemption from Physical Activity (${courseDetails})`
     };
 
+    // Extract just the name part if it's in "Name (Title)" format
+    const selectedDocName = doctorName.split(' (')[0];
+
     issueCertificate({
       studentId: currentStudent.studentId,
       studentName: currentStudent.fullName,
@@ -58,8 +71,8 @@ export const ExcuseSlipModal: React.FC<ExcuseSlipModalProps> = ({
       clinicalDiagnosis: diagnosis,
       purpose,
       purposeLabel: purposeMap[purpose],
-      doctorName,
-      doctorTitle,
+      doctorName: selectedDocName,
+      doctorTitle: doctorTitle || 'Campus Medical Officer',
       doctorLicenseNo,
       facultyDeanNotified: true,
       remarks
@@ -173,12 +186,19 @@ export const ExcuseSlipModal: React.FC<ExcuseSlipModalProps> = ({
           <div className="grid grid-cols-2 gap-3 border-t border-slate-100 pt-3">
             <div>
               <label className="font-semibold text-slate-700">Authorizing Physician</label>
-              <input
-                type="text"
+              {/* DYNAMIC DOCTOR DROPDOWN */}
+              <select
                 value={doctorName}
                 onChange={(e) => setDoctorName(e.target.value)}
-                className="mt-1 w-full rounded border border-slate-200 px-2.5 py-1.5 text-slate-900"
-              />
+                className="mt-1 w-full rounded border border-slate-200 px-2.5 py-1.5 text-slate-900 font-semibold text-teal-900 bg-teal-50"
+              >
+                {doctors.length === 0 && <option value="">Loading doctors...</option>}
+                {doctors.map(doc => (
+                  <option key={doc.id} value={`${doc.name} (${doc.title})`}>
+                    {doc.name} ({doc.title})
+                  </option>
+                ))}
+              </select>
             </div>
 
             <div>
