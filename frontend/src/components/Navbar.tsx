@@ -118,8 +118,23 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenRegisterModal }) => {
         </div>
       </nav>
 
-      {/* Zone 3: Actions (Student Kiosk toggle + Language switcher + Register primary button) */}
+      {/* Zone 3: Actions (Admin + Student Kiosk toggle + Language switcher + Register primary button) */}
       <div className="flex items-center gap-2.5">
+
+        {/* NEW ADMIN BUTTON */}
+        <button
+          onClick={() => setActiveTab('ADMIN')}
+          className={`hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+            activeTab === 'ADMIN'
+              ? 'bg-slate-800 text-white shadow-inner'
+              : 'bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-300'
+          }`}
+          title="Admin Management Portal"
+        >
+          <Shield className="w-3.5 h-3.5" />
+          <span>{language === 'am' ? 'አስተዳዳሪ' : 'Admin'}</span>
+        </button>
+
         <button
           onClick={() => setActiveTab('STUDENT_PORTAL')}
           className={`hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap ${
