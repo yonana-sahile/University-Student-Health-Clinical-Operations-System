@@ -22,9 +22,7 @@ urlpatterns = [
     # Auth Routes (JWT)
     path('token/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
 
-    # Admin Management Routes
-    path('admin/doctors/', views.add_doctor),
-    path('admin/doctors/<str:pk>/', views.delete_doctor),
-    path('admin/departments/', views.add_department),
-    path('admin/departments/<str:pk>/', views.delete_department),
+    # DYNAMIC Admin Management Routes
+    path('admin/generic/<str:model_name>/', views.add_generic_item),
+    path('admin/generic/<str:model_name>/<str:pk>/', views.delete_generic_item),
 ]
