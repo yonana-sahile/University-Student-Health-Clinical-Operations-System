@@ -9,6 +9,17 @@ import json
 import google.generativeai as genai
 
 
+# Models the Admin Dashboard is allowed to add to and delete from
+ADMIN_MODELS = {
+    'doctors': Doctor,
+    'departments': Department,
+    'labtests': LabTest,
+    'hospitals': Hospital,
+    'diagnoses': DiagnosisPreset,
+    'inventory': InventoryItem,
+}
+
+
 @api_view(['GET'])
 def get_all_data(request):
     data = {
@@ -31,6 +42,7 @@ def get_all_data(request):
 
 
 @api_view(['POST'])
+@permission_classes([IsAuthenticated])
 def seed_data(request):
     # Clear existing data
     Student.objects.all().delete()
@@ -148,14 +160,7 @@ def update_ambulance(request, pk):
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def add_generic_item(request, model_name):
-    models_map = {
-        'doctors': Doctor,
-        'departments': Department,
-        'labtests': LabTest,
-        'hospitals': Hospital,
-        'diagnoses': DiagnosisPreset
-    }
-    model = models_map.get(model_name.lower())
+    model = ADMIN_MODELS.get(model_name.lower())
     if not model:
         return Response({"error": "Invalid model name"}, status=400)
 
@@ -164,21 +169,17 @@ def add_generic_item(request, model_name):
         return Response({"error": "ID is required"}, status=400)
 
     defaults = {k: v for k, v in request.data.items() if k != 'id'}
-    obj, created = model.objects.update_or_create(id=item_id, defaults=defaults)
+    try:
+        obj, created = model.objects.update_or_create(id=item_id, defaults=defaults)
+    except Exception as e:
+        return Response({"error": str(e)}, status=400)
     return Response({"status": "success", "created": created})
 
 
 @api_view(['DELETE'])
 @permission_classes([IsAuthenticated])
 def delete_generic_item(request, model_name, pk):
-    models_map = {
-        'doctors': Doctor,
-        'departments': Department,
-        'labtests': LabTest,
-        'hospitals': Hospital,
-        'diagnoses': DiagnosisPreset
-    }
-    model = models_map.get(model_name.lower())
+    model = ADMIN_MODELS.get(model_name.lower())
     if not model:
         return Response({"error": "Invalid model name"}, status=400)
 
@@ -215,7 +216,7 @@ def clinical_analysis(request):
         response = model.generate_content(prompt)
         text = response.text.replace('```json', '').replace('```', '').strip()
         return Response(json.loads(text))
-    except Exception as e:
+    except Exception:
         return Response(fallback)
 
 
