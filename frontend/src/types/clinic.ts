@@ -238,7 +238,7 @@ export interface AiClinicalAssessment {
   clinicalSummary: string;
 }
 
-// --- NEW DYNAMIC TYPES ---
+// --- DYNAMIC TYPES ---
 export interface Doctor {
   id: string;
   name: string;
@@ -248,6 +248,23 @@ export interface Doctor {
 export interface Department {
   id: string;
   name: string;
+}
+
+export interface LabTest {
+  id: string;
+  code: string;
+  name: string;
+}
+
+export interface Hospital {
+  id: string;
+  name: string;
+}
+
+export interface DiagnosisPreset {
+  id: string;
+  nameEn: string;
+  nameAm?: string;
 }
 
 // --- UPDATED ACTIVE TAB ---
@@ -262,4 +279,4 @@ export type ActiveTab =
   | 'CAMPUS_SURVEILLANCE'
   | 'EMERGENCY_DISPATCH'
   | 'STUDENT_PORTAL'
-  | 'ADMIN'; // <-- Added ADMIN tab
+  | 'ADMIN';
