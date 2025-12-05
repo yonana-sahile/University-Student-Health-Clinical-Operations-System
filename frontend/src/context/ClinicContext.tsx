@@ -2,7 +2,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import type {
   Student, QueueEntry, InventoryItem, WardBed, MedicalCertificate, ActiveTab, TriagePriority, Vitals,
   ConsultationRecord, LabTestItem, CampusOutbreakZone, BloodDonorRecord, AmbulanceUnit, AiClinicalAssessment,
-  Doctor, Department // <-- ADDED NEW TYPES
+  Doctor, Department, LabTest, Hospital, DiagnosisPreset // <-- ADDED NEW TYPES
 } from '../types/clinic';
 import { calculateNews2Score } from '../data/initialData'; // Only keeping the math function
 import { translations } from '../translations/i18n';
@@ -22,8 +22,12 @@ interface ClinicContextType {
   dormClusters: CampusOutbreakZone[];
   bloodDonors: BloodDonorRecord[];
   ambulances: AmbulanceUnit[];
-  doctors: Doctor[]; // <-- ADDED
-  departments: Department[]; // <-- ADDED
+  // DYNAMIC LISTS
+  doctors: Doctor[];
+  departments: Department[];
+  labTests: LabTest[];
+  hospitals: Hospital[];
+  diagnoses: DiagnosisPreset[];
   selectedQueueEntry: QueueEntry | null;
   setSelectedQueueId: (id: string | null) => void;
   selectedCertificate: MedicalCertificate | null;
@@ -71,8 +75,13 @@ export const ClinicProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [dormClusters, setDormClusters] = useState<CampusOutbreakZone[]>([]);
   const [bloodDonors, setBloodDonors] = useState<BloodDonorRecord[]>([]);
   const [ambulances, setAmbulances] = useState<AmbulanceUnit[]>([]);
-  const [doctors, setDoctors] = useState<Doctor[]>([]); // <-- ADDED
-  const [departments, setDepartments] = useState<Department[]>([]); // <-- ADDED
+
+  // DYNAMIC STATES
+  const [doctors, setDoctors] = useState<Doctor[]>([]);
+  const [departments, setDepartments] = useState<Department[]>([]);
+  const [labTests, setLabTests] = useState<LabTest[]>([]);
+  const [hospitals, setHospitals] = useState<Hospital[]>([]);
+  const [diagnoses, setDiagnoses] = useState<DiagnosisPreset[]>([]);
 
   useEffect(() => { localStorage.setItem('mau_clinic_lang', language); }, [language]);
 
@@ -89,8 +98,12 @@ export const ClinicProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         setDormClusters(data.dormClusters || []);
         setBloodDonors(data.bloodDonors || []);
         setAmbulances(data.ambulances || []);
-        setDoctors(data.doctors || []); // <-- ADDED
-        setDepartments(data.departments || []); // <-- ADDED
+        // DYNAMIC DATA
+        setDoctors(data.doctors || []);
+        setDepartments(data.departments || []);
+        setLabTests(data.labTests || []);
+        setHospitals(data.hospitals || []);
+        setDiagnoses(data.diagnoses || []);
       })
       .catch(err => console.error("Backend not running", err));
   }, []);
@@ -110,8 +123,12 @@ export const ClinicProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         setDormClusters(data.dormClusters || []);
         setBloodDonors(data.bloodDonors || []);
         setAmbulances(data.ambulances || []);
-        setDoctors(data.doctors || []); // <-- ADDED
-        setDepartments(data.departments || []); // <-- ADDED
+        // DYNAMIC DATA
+        setDoctors(data.doctors || []);
+        setDepartments(data.departments || []);
+        setLabTests(data.labTests || []);
+        setHospitals(data.hospitals || []);
+        setDiagnoses(data.diagnoses || []);
       });
   };
 
@@ -189,8 +206,16 @@ export const ClinicProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const orderLabTests = (queueId: string, testCodes: string[]) => {
     const entry = queue.find(e => e.id === queueId);
     if (entry) {
-      const testDirectory: Record<string, string> = { WIDAL: 'Widal Slide', BF_MALARIA: 'Malaria RDT', STOOL_EXAM: 'Stool Microscopy', URINALYSIS: 'Urinalysis', CBC: 'CBC', HP_AG: 'H. Pylori' };
-      const newLabItems: LabTestItem[] = testCodes.map(code => ({ testCode: code, testName: testDirectory[code] || code, status: 'PENDING' }));
+      // Find the test name from the dynamic labTests list
+      const newLabItems: LabTestItem[] = testCodes.map(code => {
+        const dynamicTest = labTests.find(t => t.code === code);
+        return {
+          testCode: code,
+          testName: dynamicTest ? dynamicTest.name : code,
+          status: 'PENDING'
+        };
+      });
+
       const cons = entry.consultation || { id: `cons-${Date.now()}`, studentId: entry.student.studentId, encounterDate: new Date().toISOString().split('T')[0], doctorName: 'Dr. Melaku', chiefComplaint: entry.chiefComplaintSummary, historyOfPresentIllness: '', physicalExamination: '', provisionalDiagnosis: '', treatmentPlan: '', prescriptions: [], labTests: [], requiresMedicalExcuse: false, admitToWard: false };
       updateQueueOnServer(queueId, { ...entry, status: 'LAB_PENDING', consultation: { ...cons, labTests: [...cons.labTests, ...newLabItems] } });
     }
@@ -306,7 +331,8 @@ export const ClinicProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   return (
     <ClinicContext.Provider value={{
       language, setLanguage, t, activeTab, setActiveTab,
-      students, queue, inventory, beds, certificates, dormClusters, bloodDonors, ambulances, doctors, departments, // <-- ADDED doctors, departments
+      students, queue, inventory, beds, certificates, dormClusters, bloodDonors, ambulances,
+      doctors, departments, labTests, hospitals, diagnoses, // <-- ADDED DYNAMIC LISTS
       selectedQueueEntry, setSelectedQueueId, selectedCertificate, setSelectedCertificate, aiClinicalLoading, activeAiAssessment, analyzeCaseWithAi, clearAiAssessment,
       registerStudent, addToQueue, updateVitals, callToDoctor, saveConsultation, orderLabTests, updateLabResult, dispenseMedication, issueCertificate, approveDeanCertificate, admitStudentToBed, dischargeBed, adjustInventoryStock, toggleSanitationDispatch, updateWaterChlorine, broadcastBloodAlert, dispatchAmbulance, resetAmbulanceStatus
     }}>
