@@ -1,7 +1,8 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import type {
   Student, QueueEntry, InventoryItem, WardBed, MedicalCertificate, ActiveTab, TriagePriority, Vitals,
-  ConsultationRecord, LabTestItem, CampusOutbreakZone, BloodDonorRecord, AmbulanceUnit, AiClinicalAssessment
+  ConsultationRecord, LabTestItem, CampusOutbreakZone, BloodDonorRecord, AmbulanceUnit, AiClinicalAssessment,
+  Doctor, Department // <-- ADDED NEW TYPES
 } from '../types/clinic';
 import { calculateNews2Score } from '../data/initialData'; // Only keeping the math function
 import { translations } from '../translations/i18n';
@@ -21,6 +22,8 @@ interface ClinicContextType {
   dormClusters: CampusOutbreakZone[];
   bloodDonors: BloodDonorRecord[];
   ambulances: AmbulanceUnit[];
+  doctors: Doctor[]; // <-- ADDED
+  departments: Department[]; // <-- ADDED
   selectedQueueEntry: QueueEntry | null;
   setSelectedQueueId: (id: string | null) => void;
   selectedCertificate: MedicalCertificate | null;
@@ -30,7 +33,6 @@ interface ClinicContextType {
   analyzeCaseWithAi: (queueId: string) => Promise<AiClinicalAssessment>;
   clearAiAssessment: () => void;
   registerStudent: (student: Omit<Student, 'id'>) => Student;
-  // FIXED: Accepts either a Student object or a string ID
   addToQueue: (studentOrId: Student | string, priority: TriagePriority, complaint: string, vitals?: Vitals) => QueueEntry;
   updateVitals: (queueId: string, vitals: Vitals) => void;
   callToDoctor: (queueId: string, doctorRoom: string) => void;
@@ -69,6 +71,8 @@ export const ClinicProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [dormClusters, setDormClusters] = useState<CampusOutbreakZone[]>([]);
   const [bloodDonors, setBloodDonors] = useState<BloodDonorRecord[]>([]);
   const [ambulances, setAmbulances] = useState<AmbulanceUnit[]>([]);
+  const [doctors, setDoctors] = useState<Doctor[]>([]); // <-- ADDED
+  const [departments, setDepartments] = useState<Department[]>([]); // <-- ADDED
 
   useEffect(() => { localStorage.setItem('mau_clinic_lang', language); }, [language]);
 
@@ -85,6 +89,8 @@ export const ClinicProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         setDormClusters(data.dormClusters || []);
         setBloodDonors(data.bloodDonors || []);
         setAmbulances(data.ambulances || []);
+        setDoctors(data.doctors || []); // <-- ADDED
+        setDepartments(data.departments || []); // <-- ADDED
       })
       .catch(err => console.error("Backend not running", err));
   }, []);
@@ -104,23 +110,19 @@ export const ClinicProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         setDormClusters(data.dormClusters || []);
         setBloodDonors(data.bloodDonors || []);
         setAmbulances(data.ambulances || []);
+        setDoctors(data.doctors || []); // <-- ADDED
+        setDepartments(data.departments || []); // <-- ADDED
       });
   };
 
   const registerStudent = (studentData: Omit<Student, 'id'>): Student => {
     const newStudent: Student = { ...studentData, id: `stu-${Date.now()}` };
-
-    // Update React state IMMEDIATELY so the queue can find them
     setStudents(prev => [newStudent, ...prev]);
-
-    // Send to Django in the background
     fetch('/api/students/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(newStudent) })
       .then(() => refreshData());
-
     return newStudent;
   };
 
-  // FIXED: Accepts a Student object directly to avoid async state race conditions
   const addToQueue = (studentOrId: Student | string, priority: TriagePriority, complaint: string, vitals?: Vitals): QueueEntry => {
     let student: Student | undefined;
 
@@ -143,11 +145,8 @@ export const ClinicProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       estimatedWaitMinutes: priority === 'EMERGENCY' || news2.riskLevel === 'HIGH' ? 0 : priority === 'URGENT' ? 8 : 18
     };
 
-    // Update React state IMMEDIATELY
     setQueue(prev => [newEntry, ...prev]);
     setSelectedQueueId(newEntry.id);
-
-    // Send to Django in the background
     fetch('/api/queue/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(newEntry) })
       .then(() => refreshData());
 
@@ -306,7 +305,9 @@ export const ClinicProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   return (
     <ClinicContext.Provider value={{
-      language, setLanguage, t, activeTab, setActiveTab, students, queue, inventory, beds, certificates, dormClusters, bloodDonors, ambulances, selectedQueueEntry, setSelectedQueueId, selectedCertificate, setSelectedCertificate, aiClinicalLoading, activeAiAssessment, analyzeCaseWithAi, clearAiAssessment,
+      language, setLanguage, t, activeTab, setActiveTab,
+      students, queue, inventory, beds, certificates, dormClusters, bloodDonors, ambulances, doctors, departments, // <-- ADDED doctors, departments
+      selectedQueueEntry, setSelectedQueueId, selectedCertificate, setSelectedCertificate, aiClinicalLoading, activeAiAssessment, analyzeCaseWithAi, clearAiAssessment,
       registerStudent, addToQueue, updateVitals, callToDoctor, saveConsultation, orderLabTests, updateLabResult, dispenseMedication, issueCertificate, approveDeanCertificate, admitStudentToBed, dischargeBed, adjustInventoryStock, toggleSanitationDispatch, updateWaterChlorine, broadcastBloodAlert, dispatchAmbulance, resetAmbulanceStatus
     }}>
       {children}
