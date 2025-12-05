@@ -159,17 +159,16 @@ export const NewStudentModal: React.FC<NewStudentModalProps> = ({ isOpen, onClos
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <label className="font-semibold text-slate-700">Academic Year</label>
-                <select
+                {/* CHANGED: Editable number input */}
+                <input
+                  type="number"
+                  min="1"
+                  max="15"
                   value={yearOfStudy}
                   onChange={(e) => setYearOfStudy(Number(e.target.value))}
+                  placeholder="e.g. 6"
                   className="mt-1 w-full rounded border border-slate-200 px-2 py-1.5 text-slate-900"
-                >
-                  <option value={1}>1st Year</option>
-                  <option value={2}>2nd Year</option>
-                  <option value={3}>3rd Year</option>
-                  <option value={4}>4th Year</option>
-                  <option value={5}>5th Year (GC)</option>
-                </select>
+                />
               </div>
 
               <div>
@@ -262,15 +261,20 @@ export const NewStudentModal: React.FC<NewStudentModalProps> = ({ isOpen, onClos
 
                 <div>
                   <label className="font-semibold text-slate-700">Triage Priority</label>
-                  <select
+                  {/* CHANGED: Editable input with datalist suggestions */}
+                  <input
+                    type="text"
+                    list="triage-options"
                     value={priority}
-                    onChange={(e) => setPriority(e.target.value as TriagePriority)}
-                    className="mt-1 w-full rounded border border-slate-200 bg-white px-2 py-1.5 text-slate-900 font-semibold"
-                  >
+                    onChange={(e) => setPriority(e.target.value)}
+                    placeholder="e.g. CRITICAL"
+                    className="mt-1 w-full rounded border border-slate-200 bg-white px-2 py-1.5 text-slate-900 font-semibold uppercase"
+                  />
+                  <datalist id="triage-options">
                     <option value="STANDARD">Standard (Green)</option>
                     <option value="URGENT">Urgent (Yellow)</option>
                     <option value="EMERGENCY">Emergency (Red)</option>
-                  </select>
+                  </datalist>
                 </div>
               </div>
             )}
