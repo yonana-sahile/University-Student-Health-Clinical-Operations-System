@@ -34,7 +34,10 @@ export const DoctorConsultationView: React.FC<DoctorConsultationViewProps> = ({ 
     admitStudentToBed,
     beds,
     inventory,
-    doctors, // <-- ADDED DYNAMIC DOCTORS
+    doctors,
+    labTests, // <-- DYNAMIC
+    hospitals, // <-- DYNAMIC
+    diagnoses, // <-- DYNAMIC
     setActiveTab,
     analyzeCaseWithAi,
     aiClinicalLoading
@@ -60,7 +63,7 @@ export const DoctorConsultationView: React.FC<DoctorConsultationViewProps> = ({ 
   }, [doctors, selectedDoctor]);
 
   // Prescription builder state
-  const [rxDrug, setRxDrug] = useState(inventory[0]?.name || 'Amoxicillin 500mg');
+  const [rxDrug, setRxDrug] = useState(inventory[0]?.name || '');
   const [rxDosage, setRxDosage] = useState('500mg');
   const [rxFreq, setRxFreq] = useState('PO TID (3 times daily after meal)');
   const [rxDuration, setRxDuration] = useState('5 Days');
@@ -73,8 +76,15 @@ export const DoctorConsultationView: React.FC<DoctorConsultationViewProps> = ({ 
   const [selectedBedToAdmit, setSelectedBedToAdmit] = useState<number>(3);
   const [showAdmitModal, setShowAdmitModal] = useState(false);
   const [showReferralModal, setShowReferralModal] = useState(false);
-  const [referralHospital, setReferralHospital] = useState('Dessie Comprehensive Specialized Hospital');
+  const [referralHospital, setReferralHospital] = useState('');
   const [referralReason, setReferralReason] = useState('Requires emergency ultrasound & surgical evaluation.');
+
+  // Set default hospital
+  useEffect(() => {
+    if (hospitals.length > 0 && !referralHospital) {
+      setReferralHospital(hospitals[0].name);
+    }
+  }, [hospitals, referralHospital]);
 
   // AI Modal state
   const [isAiModalOpen, setIsAiModalOpen] = useState(false);
@@ -129,14 +139,14 @@ export const DoctorConsultationView: React.FC<DoctorConsultationViewProps> = ({ 
       physicalExamination: exam,
       provisionalDiagnosis: diagnosis,
       treatmentPlan: plan,
-      doctorName: selectedDoctor, // <-- SAVE SELECTED DOCTOR
+      doctorName: selectedDoctor,
       prescriptions: [...existingRx, newRxItem]
     });
   };
 
   const handleRemovePrescription = (rxId: string) => {
     saveConsultation(currentEntry.id, {
-      doctorName: selectedDoctor, // <-- SAVE SELECTED DOCTOR
+      doctorName: selectedDoctor,
       prescriptions: existingRx.filter(rx => rx.id !== rxId)
     });
   };
@@ -148,7 +158,7 @@ export const DoctorConsultationView: React.FC<DoctorConsultationViewProps> = ({ 
       physicalExamination: exam,
       provisionalDiagnosis: diagnosis,
       treatmentPlan: plan,
-      doctorName: selectedDoctor // <-- SAVE SELECTED DOCTOR
+      doctorName: selectedDoctor
     });
   };
 
@@ -178,7 +188,7 @@ export const DoctorConsultationView: React.FC<DoctorConsultationViewProps> = ({ 
 
   const handleConfirmReferral = () => {
     saveConsultation(currentEntry.id, {
-      doctorName: selectedDoctor, // <-- SAVE SELECTED DOCTOR
+      doctorName: selectedDoctor,
       referredToHospital: true,
       referralDetails: {
         hospitalName: referralHospital,
@@ -189,15 +199,6 @@ export const DoctorConsultationView: React.FC<DoctorConsultationViewProps> = ({ 
     });
     setShowReferralModal(false);
   };
-
-  const quickDiagnoses = [
-    { en: 'Acute Gastritis / Peptic Ulcer Disease', am: 'አጣዳፊ የጨጓራ ህመም' },
-    { en: 'Acute Enteric (Typhoid) Fever', am: 'ታይፎይድ ትኩሳት' },
-    { en: 'Upper Respiratory Infection / Tonsillitis', am: 'የጉሮሮ ኢንፌክሽን' },
-    { en: 'Amoebic Dysentery / Enteritis', am: 'የአሜባ / የሆድ ቁርጠት' },
-    { en: 'Primary Severe Dysmenorrhea', am: 'የወር አበባ ህመም' },
-    { en: 'Ankle Sprain / Soft Tissue Trauma', am: 'የስፖርት መወለም' },
-  ];
 
   return (
     <div className="space-y-6">
@@ -503,14 +504,14 @@ export const DoctorConsultationView: React.FC<DoctorConsultationViewProps> = ({ 
                 </div>
 
                 <div className="mt-1 flex flex-wrap gap-1.5">
-                  {quickDiagnoses.map((d, i) => (
+                  {diagnoses.map((d, i) => (
                     <button
                       key={i}
                       type="button"
-                      onClick={() => setDiagnosis(d.en)}
+                      onClick={() => setDiagnosis(d.nameEn)}
                       className="rounded bg-slate-100 hover:bg-slate-200 px-2 py-1 text-[11px] text-slate-700 cursor-pointer"
                     >
-                      {language === 'am' ? d.am : d.en}
+                      {language === 'am' && d.nameAm ? d.nameAm : d.nameEn}
                     </button>
                   ))}
                 </div>
@@ -546,18 +547,11 @@ export const DoctorConsultationView: React.FC<DoctorConsultationViewProps> = ({ 
 
             {/* Test Selection Checkboxes */}
             <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 text-xs">
-              {[
-                { code: 'WIDAL', label: 'Widal Slide (Typhoid)' },
-                { code: 'BF_MALARIA', label: 'Blood Film (Malaria)' },
-                { code: 'STOOL_EXAM', label: 'Stool Wet Mount' },
-                { code: 'URINALYSIS', label: 'Urinalysis Strip' },
-                { code: 'CBC', label: 'Complete Blood Count' },
-                { code: 'HP_AG', label: 'H. Pylori Stool Ag' },
-              ].map(test => {
+              {labTests.map(test => {
                 const isChecked = selectedLabs.includes(test.code);
                 return (
                   <label
-                    key={test.code}
+                    key={test.id}
                     className={`flex items-center gap-2 rounded border p-2 cursor-pointer transition-colors ${
                       isChecked ? 'border-purple-600 bg-purple-50 text-purple-900 font-semibold' : 'border-slate-200 bg-white text-slate-700'
                     }`}
@@ -574,7 +568,7 @@ export const DoctorConsultationView: React.FC<DoctorConsultationViewProps> = ({ 
                       }}
                       className="rounded accent-purple-700"
                     />
-                    <span>{test.label}</span>
+                    <span>{test.name}</span>
                   </label>
                 );
               })}
@@ -817,10 +811,10 @@ export const DoctorConsultationView: React.FC<DoctorConsultationViewProps> = ({ 
                   onChange={(e) => setReferralHospital(e.target.value)}
                   className="mt-1 w-full rounded border border-slate-200 px-3 py-2 text-xs text-slate-900"
                 >
-                  <option value="Dessie Comprehensive Specialized Hospital">Dessie Comprehensive Specialized Hospital</option>
-                  <option value="Tulu Awulia Primary Hospital">Tulu Awulia Primary Hospital</option>
-                  <option value="Kombolcha General Hospital">Kombolcha General Hospital</option>
-                  <option value="Mekdela Woreda Hospital">Mekdela Woreda Hospital</option>
+                  {hospitals.length === 0 && <option value="">Loading hospitals...</option>}
+                  {hospitals.map(hosp => (
+                    <option key={hosp.id} value={hosp.name}>{hosp.name}</option>
+                  ))}
                 </select>
               </div>
 
