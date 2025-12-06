@@ -26,6 +26,7 @@ export const CampusSurveillanceView: React.FC = () => {
     t
   } = useClinic();
 
+  
   const [aiAnalysisLoading, setAiAnalysisLoading] = useState(false);
   const [aiOutbreakSummary, setAiOutbreakSummary] = useState<{
     outbreakRiskLevel: string;
