@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { CAMPUS_DISEASE_SURVEILLANCE } from '../data/initialData';
 
+
 export const CampusSurveillanceView: React.FC = () => {
   const {
     dormClusters,
