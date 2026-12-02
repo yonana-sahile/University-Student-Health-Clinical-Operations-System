@@ -6,21 +6,16 @@ import {
   Bed,
   FileCheck2,
   AlertTriangle,
-  FlaskConical,
   ArrowRight,
-  Stethoscope,
   ShieldCheck,
   Activity,
-  HeartPulse,
-  Thermometer,
   MapPin,
-  Ambulance,
-  Droplet,
-  Sparkles,
-  Waves,
-  Building
+  Ambulance
 } from 'lucide-react';
 import { CAMPUS_DISEASE_SURVEILLANCE } from '../data/initialData';
+
+// IMPORT THE IMAGE HERE so Vite packages it correctly for Vercel
+import mauLogo from '../assets/mau.png';
 
 interface DashboardViewProps {
   onOpenRegisterModal: () => void;
@@ -47,11 +42,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
   const waitingCount = queue.filter(q => q.status === 'WAITING_TRIAGE' || q.status === 'TRIAGED').length;
   const occupiedBeds = beds.filter(b => b.status === 'OCCUPIED').length;
-  const lowStockCount = inventory.filter(i => i.stockQuantity <= i.minimumThreshold).length;
-  const labPendingCount = queue.reduce((acc, q) => {
-    return acc + (q.consultation?.labTests.filter(l => l.status === 'PENDING').length || 0);
-  }, 0);
-
   const urgentQueue = queue.filter(q => q.priority === 'EMERGENCY' || q.priority === 'URGENT');
   const outbreakAlertCount = dormClusters.filter(d => d.riskLevel === 'OUTBREAK_ALERT').length;
   const readyAmbulances = ambulances.filter(a => a.status === 'STATIONED_READY').length;
@@ -116,9 +106,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </div>
           </div>
 
-          <div className="relative h-64 lg:h-auto lg:col-span-5 bg-slate-100">
+          <div className="relative h-64 lg:h-auto lg:col-span-5 bg-slate-100 flex items-center justify-center">
             <img
-              src="/src/assets/mau.png"
+              src={mauLogo} // <--- FIXED: Using the imported variable here
               alt="Mekdela Amba University Campus Health Center"
               className="h-full w-full object-cover"
               referrerPolicy="no-referrer"
