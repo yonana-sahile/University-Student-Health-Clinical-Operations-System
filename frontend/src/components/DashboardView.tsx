@@ -118,7 +118,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
           <div className="relative h-64 lg:h-auto lg:col-span-5 bg-slate-100">
             <img
-              src="/src/assets/images/mau_clinic_campus_1791459278920.jpg"
+              src="/src/assets/mau.png"
               alt="Mekdela Amba University Campus Health Center"
               className="h-full w-full object-cover"
               referrerPolicy="no-referrer"
