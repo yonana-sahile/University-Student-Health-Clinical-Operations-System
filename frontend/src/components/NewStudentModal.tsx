@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useClinic } from '../context/ClinicContext';
 import { UserPlus, X } from 'lucide-react';
-import { TriagePriority } from '../types/clinic';
+import type { TriagePriority } from '../types/clinic';
 
 interface NewStudentModalProps {
   isOpen: boolean;

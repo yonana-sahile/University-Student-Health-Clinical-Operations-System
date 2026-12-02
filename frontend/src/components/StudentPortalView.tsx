@@ -16,7 +16,7 @@ import {
   Search,
   Droplet
 } from 'lucide-react';
-import { TriagePriority } from '../types/clinic';
+import type { TriagePriority } from '../types/clinic';
 
 export const StudentPortalView: React.FC = () => {
   const {

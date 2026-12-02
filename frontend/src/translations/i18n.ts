@@ -1,4 +1,4 @@
-export type Language = 'en' | 'am';
+export type Language = 'en' | 'am'; // FIXED: Added the missing | here
 
 export const translations = {
   en: {

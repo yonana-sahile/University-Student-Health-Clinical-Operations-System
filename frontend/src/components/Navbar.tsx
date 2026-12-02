@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useClinic } from '../context/ClinicContext';
-import { ActiveTab } from '../types/clinic';
+import type { ActiveTab } from '../types/clinic';
 import { UserPlus, Globe, ChevronDown, UserCheck, Shield } from 'lucide-react';
 
 interface NavbarProps {
