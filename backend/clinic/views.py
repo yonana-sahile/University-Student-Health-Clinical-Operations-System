@@ -20,9 +20,12 @@ def get_all_data(request):
         'dormClusters': CampusOutbreakZoneSerializer(CampusOutbreakZone.objects.all(), many=True).data,
         'bloodDonors': BloodDonorRecordSerializer(BloodDonorRecord.objects.all(), many=True).data,
         'ambulances': AmbulanceUnitSerializer(AmbulanceUnit.objects.all(), many=True).data,
-        # NEW DYNAMIC DATA:
+        # DYNAMIC DATA:
         'doctors': DoctorSerializer(Doctor.objects.all(), many=True).data,
         'departments': DepartmentSerializer(Department.objects.all(), many=True).data,
+        'labTests': LabTestSerializer(LabTest.objects.all(), many=True).data,
+        'hospitals': HospitalSerializer(Hospital.objects.all(), many=True).data,
+        'diagnoses': DiagnosisPresetSerializer(DiagnosisPreset.objects.all(), many=True).data,
     }
     return Response(data)
 
@@ -40,6 +43,9 @@ def seed_data(request):
     AmbulanceUnit.objects.all().delete()
     Doctor.objects.all().delete()
     Department.objects.all().delete()
+    LabTest.objects.all().delete()
+    Hospital.objects.all().delete()
+    DiagnosisPreset.objects.all().delete()
 
     # Insert new data from React
     for s in request.data.get('students', []): Student.objects.create(**s)
@@ -52,6 +58,9 @@ def seed_data(request):
     for a in request.data.get('ambulances', []): AmbulanceUnit.objects.create(**a)
     for doc in request.data.get('doctors', []): Doctor.objects.create(**doc)
     for dept in request.data.get('departments', []): Department.objects.create(**dept)
+    for lt in request.data.get('labTests', []): LabTest.objects.create(**lt)
+    for hosp in request.data.get('hospitals', []): Hospital.objects.create(**hosp)
+    for diag in request.data.get('diagnoses', []): DiagnosisPreset.objects.create(**diag)
 
     return Response({'status': 'Database Seeded Successfully'})
 
@@ -134,37 +143,46 @@ def update_ambulance(request, pk):
     return Response({'status': 'updated'})
 
 
-# --- ADMIN CRUD ENDPOINTS (PROTECTED BY JWT) ---
+# --- DYNAMIC ADMIN CRUD ENDPOINTS ---
 
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
-def add_doctor(request):
-    doc_id = request.data.get('id')
+def add_generic_item(request, model_name):
+    models_map = {
+        'doctors': Doctor,
+        'departments': Department,
+        'labtests': LabTest,
+        'hospitals': Hospital,
+        'diagnoses': DiagnosisPreset
+    }
+    model = models_map.get(model_name.lower())
+    if not model:
+        return Response({"error": "Invalid model name"}, status=400)
+
+    item_id = request.data.get('id')
+    if not item_id:
+        return Response({"error": "ID is required"}, status=400)
+
     defaults = {k: v for k, v in request.data.items() if k != 'id'}
-    obj, created = Doctor.objects.update_or_create(id=doc_id, defaults=defaults)
-    return Response(DoctorSerializer(obj).data)
+    obj, created = model.objects.update_or_create(id=item_id, defaults=defaults)
+    return Response({"status": "success", "created": created})
 
 
 @api_view(['DELETE'])
 @permission_classes([IsAuthenticated])
-def delete_doctor(request, pk):
-    Doctor.objects.filter(id=pk).delete()
-    return Response({'status': 'deleted'})
+def delete_generic_item(request, model_name, pk):
+    models_map = {
+        'doctors': Doctor,
+        'departments': Department,
+        'labtests': LabTest,
+        'hospitals': Hospital,
+        'diagnoses': DiagnosisPreset
+    }
+    model = models_map.get(model_name.lower())
+    if not model:
+        return Response({"error": "Invalid model name"}, status=400)
 
-
-@api_view(['POST'])
-@permission_classes([IsAuthenticated])
-def add_department(request):
-    dept_id = request.data.get('id')
-    defaults = {k: v for k, v in request.data.items() if k != 'id'}
-    obj, created = Department.objects.update_or_create(id=dept_id, defaults=defaults)
-    return Response(DepartmentSerializer(obj).data)
-
-
-@api_view(['DELETE'])
-@permission_classes([IsAuthenticated])
-def delete_department(request, pk):
-    Department.objects.filter(id=pk).delete()
+    model.objects.filter(id=pk).delete()
     return Response({'status': 'deleted'})
 
 
