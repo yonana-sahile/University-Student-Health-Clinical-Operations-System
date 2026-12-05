@@ -30,7 +30,8 @@ interface ClinicContextType {
   analyzeCaseWithAi: (queueId: string) => Promise<AiClinicalAssessment>;
   clearAiAssessment: () => void;
   registerStudent: (student: Omit<Student, 'id'>) => Student;
-  addToQueue: (studentId: string, priority: TriagePriority, complaint: string, vitals?: Vitals) => QueueEntry;
+  // FIXED: Accepts either a Student object or a string ID
+  addToQueue: (studentOrId: Student | string, priority: TriagePriority, complaint: string, vitals?: Vitals) => QueueEntry;
   updateVitals: (queueId: string, vitals: Vitals) => void;
   callToDoctor: (queueId: string, doctorRoom: string) => void;
   saveConsultation: (queueId: string, record: Partial<ConsultationRecord>) => void;
@@ -106,7 +107,6 @@ export const ClinicProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       });
   };
 
-  // FIXED: Added optimistic state update
   const registerStudent = (studentData: Omit<Student, 'id'>): Student => {
     const newStudent: Student = { ...studentData, id: `stu-${Date.now()}` };
 
@@ -120,10 +120,18 @@ export const ClinicProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     return newStudent;
   };
 
-  // FIXED: Added optimistic state update
-  const addToQueue = (studentId: string, priority: TriagePriority, complaint: string, vitals?: Vitals): QueueEntry => {
-    const student = students.find(s => s.id === studentId || s.studentId === studentId);
+  // FIXED: Accepts a Student object directly to avoid async state race conditions
+  const addToQueue = (studentOrId: Student | string, priority: TriagePriority, complaint: string, vitals?: Vitals): QueueEntry => {
+    let student: Student | undefined;
+
+    if (typeof studentOrId === 'string') {
+      student = students.find(s => s.id === studentOrId || s.studentId === studentOrId);
+    } else {
+      student = studentOrId;
+    }
+
     if (!student) throw new Error('Student not found');
+
     const nextTicketNum = `Q-${100 + queue.length + 1}`;
     const news2 = calculateNews2Score(vitals);
     const newEntry: QueueEntry = {
