@@ -54,10 +54,12 @@ def add_student(request):
     if not student_id:
         return Response({"error": "Student ID is required"}, status=400)
 
-    # Use update_or_create to prevent crashes if the user double-clicks "Submit"
+    # Strip 'id' from the defaults to prevent Primary Key update crash
+    defaults = {k: v for k, v in request.data.items() if k != 'id'}
+
     obj, created = Student.objects.update_or_create(
         studentId=student_id,
-        defaults=request.data
+        defaults=defaults
     )
     return Response(request.data, status=201 if created else 200)
 
@@ -68,9 +70,12 @@ def add_to_queue(request):
     if not queue_id:
         return Response({"error": "Queue ID is required"}, status=400)
 
+    # Strip 'id' from the defaults to prevent Primary Key update crash
+    defaults = {k: v for k, v in request.data.items() if k != 'id'}
+
     obj, created = QueueEntry.objects.update_or_create(
         id=queue_id,
-        defaults=request.data
+        defaults=defaults
     )
     return Response(request.data, status=201 if created else 200)
 
@@ -87,9 +92,12 @@ def add_certificate(request):
     if not cert_id:
         return Response({"error": "Certificate ID is required"}, status=400)
 
+    # Strip 'id' from the defaults to prevent Primary Key update crash
+    defaults = {k: v for k, v in request.data.items() if k != 'id'}
+
     obj, created = MedicalCertificate.objects.update_or_create(
         id=cert_id,
-        defaults=request.data
+        defaults=defaults
     )
     return Response(request.data, status=201 if created else 200)
 
