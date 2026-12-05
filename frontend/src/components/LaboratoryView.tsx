@@ -234,6 +234,7 @@ export const LaboratoryView: React.FC = () => {
                 >
                   <option value="NORMAL">Normal</option>
                   <option value="HIGH">High / Elevated</option>
+                  <option value="LOW">Low / Decreased</option>
                   <option value="POSITIVE">Positive (+)</option>
                   <option value="NEGATIVE">Negative (-)</option>
                 </select>
