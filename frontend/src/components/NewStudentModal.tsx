@@ -70,7 +70,8 @@ export const NewStudentModal: React.FC<NewStudentModalProps> = ({ isOpen, onClos
     });
 
     if (addToQueueNow) {
-      addToQueue(registered.id, priority, chiefComplaint);
+      // FIXED: Pass the 'registered' object directly, not just the ID
+      addToQueue(registered, priority, chiefComplaint);
     }
 
     onClose();
