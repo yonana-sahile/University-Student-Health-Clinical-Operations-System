@@ -1,4 +1,4 @@
-export type TriagePriority = 'EMERGENCY' | 'URGENT' | 'STANDARD'; // FIXED: Added the missing | here
+export type TriagePriority = 'EMERGENCY' | 'URGENT' | 'STANDARD';
 
 export type QueueStatus =
   | 'WAITING_TRIAGE'
@@ -13,12 +13,12 @@ export type QueueStatus =
 export interface Vitals {
   bpSystolic: number;
   bpDiastolic: number;
-  pulseRate: number; // bpm
-  temperature: number; // Celsius
-  weight: number; // kg
-  spo2: number; // %
-  painScale: number; // 0-10
-  respiratoryRate?: number; // breaths/min for NEWS2 calculation
+  pulseRate: number;
+  temperature: number;
+  weight: number;
+  spo2: number;
+  painScale: number;
+  respiratoryRate?: number;
   consciousness?: 'ALERT' | 'VOICE_RESPONSIVE' | 'PAIN_RESPONSIVE' | 'UNRESPONSIVE';
   recordedAt: string;
 }
@@ -39,14 +39,14 @@ export interface News2Score {
 
 export interface Student {
   id: string;
-  studentId: string; // e.g. MAU/UGR/14201/15
+  studentId: string;
   fullName: string;
   fullNameAmharic?: string;
   gender: 'M' | 'F';
   age: number;
   department: string;
   yearOfStudy: number;
-  dormBlock: string; // e.g. Block 12, Room 304
+  dormBlock: string;
   phone: string;
   emergencyContact: string;
   bloodGroup: string;
@@ -78,7 +78,7 @@ export interface LabTestItem {
 
 export interface MedicalCertificate {
   id: string;
-  certificateNumber: string; // e.g. MAU-MED-2026-0842
+  certificateNumber: string;
   studentId: string;
   studentName: string;
   department: string;
@@ -132,7 +132,7 @@ export interface ConsultationRecord {
 
 export interface QueueEntry {
   id: string;
-  ticketNumber: string; // e.g. Q-104
+  ticketNumber: string;
   student: Student;
   vitals?: Vitals;
   news2?: News2Score;
@@ -154,7 +154,7 @@ export interface InventoryItem {
   minimumThreshold: number;
   batchNumber: string;
   expiryDate: string;
-  dosageForm: string; // Tablets, Syrup, Injection, IV Bag
+  dosageForm: string;
 }
 
 export interface WardBed {
@@ -238,6 +238,19 @@ export interface AiClinicalAssessment {
   clinicalSummary: string;
 }
 
+// --- NEW DYNAMIC TYPES ---
+export interface Doctor {
+  id: string;
+  name: string;
+  title: string;
+}
+
+export interface Department {
+  id: string;
+  name: string;
+}
+
+// --- UPDATED ACTIVE TAB ---
 export type ActiveTab =
   | 'DASHBOARD'
   | 'TRIAGE_QUEUE'
@@ -248,4 +261,5 @@ export type ActiveTab =
   | 'OBSERVATION_WARD'
   | 'CAMPUS_SURVEILLANCE'
   | 'EMERGENCY_DISPATCH'
-  | 'STUDENT_PORTAL';
+  | 'STUDENT_PORTAL'
+  | 'ADMIN'; // <-- Added ADMIN tab
