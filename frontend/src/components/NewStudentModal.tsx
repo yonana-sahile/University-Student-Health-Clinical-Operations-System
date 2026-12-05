@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useClinic } from '../context/ClinicContext';
 import { UserPlus, X } from 'lucide-react';
 import type { TriagePriority } from '../types/clinic';
@@ -9,14 +9,15 @@ interface NewStudentModalProps {
 }
 
 export const NewStudentModal: React.FC<NewStudentModalProps> = ({ isOpen, onClose }) => {
-  const { registerStudent, addToQueue, language } = useClinic();
+  // FETCH DYNAMIC DEPARTMENTS FROM CONTEXT
+  const { registerStudent, addToQueue, language, departments } = useClinic();
 
   const [studentId, setStudentId] = useState('MAU/UGR/16500/16');
   const [fullName, setFullName] = useState('');
   const [fullNameAmharic, setFullNameAmharic] = useState('');
   const [gender, setGender] = useState<'M' | 'F'>('M');
   const [age, setAge] = useState(20);
-  const [department, setDepartment] = useState('Software Engineering');
+  const [department, setDepartment] = useState(''); // Default is empty
   const [yearOfStudy, setYearOfStudy] = useState(2);
   const [dormBlock, setDormBlock] = useState('Block 08, Room 204');
   const [phone, setPhone] = useState('+251 9');
@@ -29,30 +30,18 @@ export const NewStudentModal: React.FC<NewStudentModalProps> = ({ isOpen, onClos
   const [chiefComplaint, setChiefComplaint] = useState('Severe headache and feverish feeling');
   const [priority, setPriority] = useState<TriagePriority>('STANDARD');
 
-  if (!isOpen) return null;
+  // Automatically select the first department when they load from Django
+  useEffect(() => {
+    if (departments.length > 0 && !department) {
+      setDepartment(departments[0].name);
+    }
+  }, [departments, department]);
 
-  const departmentsList = [
-    'Software Engineering',
-    'Computer Science',
-    'Agricultural Economics',
-    'Plant Science',
-    'Animal Sciences',
-    'Nursing',
-    'Public Health',
-    'Medicine',
-    'Law',
-    'Civil Engineering',
-    'Electrical Engineering',
-    'Accounting & Finance',
-    'Management',
-    'Economics',
-    'Biology',
-    'Chemistry'
-  ];
+  if (!isOpen) return null;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!fullName || !studentId) return;
+    if (!fullName || !studentId || !department) return;
 
     const registered = registerStudent({
       studentId: studentId.trim(),
@@ -70,7 +59,6 @@ export const NewStudentModal: React.FC<NewStudentModalProps> = ({ isOpen, onClos
     });
 
     if (addToQueueNow) {
-      // FIXED: Pass the 'registered' object directly, not just the ID
       addToQueue(registered, priority, chiefComplaint);
     }
 
@@ -159,9 +147,11 @@ export const NewStudentModal: React.FC<NewStudentModalProps> = ({ isOpen, onClos
                 value={department}
                 onChange={(e) => setDepartment(e.target.value)}
                 className="mt-1 w-full rounded border border-slate-200 px-2.5 py-1.5 text-slate-900"
+                required
               >
-                {departmentsList.map(dept => (
-                  <option key={dept} value={dept}>{dept}</option>
+                {departments.length === 0 && <option value="">Loading departments...</option>}
+                {departments.map(dept => (
+                  <option key={dept.id} value={dept.name}>{dept.name}</option>
                 ))}
               </select>
             </div>
@@ -296,9 +286,10 @@ export const NewStudentModal: React.FC<NewStudentModalProps> = ({ isOpen, onClos
             </button>
             <button
               type="submit"
-              className="px-4 py-2 text-xs font-semibold text-white bg-teal-800 hover:bg-teal-900 rounded-md"
+              className="px-4 py-2 text-xs font-semibold text-white bg-teal-800 hover:bg-teal-900 rounded-md disabled:opacity-50"
+              disabled={departments.length === 0}
             >
-              {language === 'am' ? 'ተማሪውን መዝግብ' : 'Complete Registration'}
+              {language === 'am' ? 'ተማሪውን መዝገብ' : 'Complete Registration'}
             </button>
           </div>
         </form>
