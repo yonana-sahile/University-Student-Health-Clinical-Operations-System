@@ -18,7 +18,7 @@ class Student(models.Model):
 class QueueEntry(models.Model):
     id = models.CharField(primary_key=True, max_length=50)
     ticketNumber = models.CharField(max_length=20)
-    student = models.JSONField() # Storing full student object to match React state
+    student = models.JSONField()
     vitals = models.JSONField(null=True, blank=True)
     news2 = models.JSONField(null=True, blank=True)
     priority = models.CharField(max_length=20)
@@ -107,3 +107,20 @@ class AmbulanceUnit(models.Model):
     paramedicName = models.CharField(max_length=100)
     status = models.CharField(max_length=30)
     currentMission = models.JSONField(null=True, blank=True)
+
+# --- NEW DYNAMIC MODELS ---
+
+class Doctor(models.Model):
+    id = models.CharField(primary_key=True, max_length=50)
+    name = models.CharField(max_length=100)
+    title = models.CharField(max_length=100)
+
+    def __str__(self):
+        return f"{self.name} ({self.title})"
+
+class Department(models.Model):
+    id = models.CharField(primary_key=True, max_length=50)
+    name = models.CharField(max_length=100)
+
+    def __str__(self):
+        return self.name
