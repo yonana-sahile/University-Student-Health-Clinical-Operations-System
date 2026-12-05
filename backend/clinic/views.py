@@ -1,6 +1,4 @@
 from django.shortcuts import render
-
-# Create your views here.
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from .models import *
@@ -52,14 +50,29 @@ def seed_data(request):
 
 @api_view(['POST'])
 def add_student(request):
-    Student.objects.create(**request.data)
-    return Response(request.data)
+    student_id = request.data.get('studentId')
+    if not student_id:
+        return Response({"error": "Student ID is required"}, status=400)
+
+    # Use update_or_create to prevent crashes if the user double-clicks "Submit"
+    obj, created = Student.objects.update_or_create(
+        studentId=student_id,
+        defaults=request.data
+    )
+    return Response(request.data, status=201 if created else 200)
 
 
 @api_view(['POST'])
 def add_to_queue(request):
-    QueueEntry.objects.create(**request.data)
-    return Response(request.data)
+    queue_id = request.data.get('id')
+    if not queue_id:
+        return Response({"error": "Queue ID is required"}, status=400)
+
+    obj, created = QueueEntry.objects.update_or_create(
+        id=queue_id,
+        defaults=request.data
+    )
+    return Response(request.data, status=201 if created else 200)
 
 
 @api_view(['PUT'])
@@ -70,8 +83,15 @@ def update_queue(request, pk):
 
 @api_view(['POST'])
 def add_certificate(request):
-    MedicalCertificate.objects.create(**request.data)
-    return Response(request.data)
+    cert_id = request.data.get('id')
+    if not cert_id:
+        return Response({"error": "Certificate ID is required"}, status=400)
+
+    obj, created = MedicalCertificate.objects.update_or_create(
+        id=cert_id,
+        defaults=request.data
+    )
+    return Response(request.data, status=201 if created else 200)
 
 
 @api_view(['PUT'])
@@ -108,7 +128,6 @@ def update_ambulance(request, pk):
 @api_view(['POST'])
 def clinical_analysis(request):
     data = request.data
-    # (Fallback logic identical to your React Context for when API key is missing)
     fallback = {
         "studentId": data.get('student', {}).get('studentId', 'UNKNOWN'),
         "differentialDiagnoses": [
@@ -132,7 +151,6 @@ def clinical_analysis(request):
         model = genai.GenerativeModel('gemini-1.5-flash')
         prompt = f"Analyze this clinical case and return ONLY JSON: {json.dumps(data)}"
         response = model.generate_content(prompt)
-        # Clean markdown backticks if present
         text = response.text.replace('```json', '').replace('```', '').strip()
         return Response(json.loads(text))
     except Exception as e:
