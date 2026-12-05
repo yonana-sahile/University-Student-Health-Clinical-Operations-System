@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useClinic } from '../context/ClinicContext';
 import {
   Stethoscope,
@@ -7,16 +7,11 @@ import {
   FileCheck2,
   Bed,
   Ambulance,
-  AlertCircle,
   CheckCircle2,
   Plus,
   Trash2,
-  Clock,
-  User,
   HeartPulse,
-  Thermometer,
   ShieldAlert,
-  Send,
   Sparkles,
   Activity
 } from 'lucide-react';
@@ -39,6 +34,7 @@ export const DoctorConsultationView: React.FC<DoctorConsultationViewProps> = ({ 
     admitStudentToBed,
     beds,
     inventory,
+    doctors, // <-- ADDED DYNAMIC DOCTORS
     setActiveTab,
     analyzeCaseWithAi,
     aiClinicalLoading
@@ -52,6 +48,16 @@ export const DoctorConsultationView: React.FC<DoctorConsultationViewProps> = ({ 
   const [exam, setExam] = useState(currentEntry?.consultation?.physicalExamination || '');
   const [diagnosis, setDiagnosis] = useState(currentEntry?.consultation?.provisionalDiagnosis || '');
   const [plan, setPlan] = useState(currentEntry?.consultation?.treatmentPlan || '');
+
+  // DYNAMIC DOCTOR SELECTION STATE
+  const [selectedDoctor, setSelectedDoctor] = useState(currentEntry?.consultation?.doctorName || '');
+
+  // Set default doctor when the list loads
+  useEffect(() => {
+    if (doctors.length > 0 && !selectedDoctor) {
+      setSelectedDoctor(`${doctors[0].name} (${doctors[0].title})`);
+    }
+  }, [doctors, selectedDoctor]);
 
   // Prescription builder state
   const [rxDrug, setRxDrug] = useState(inventory[0]?.name || 'Amoxicillin 500mg');
@@ -123,12 +129,14 @@ export const DoctorConsultationView: React.FC<DoctorConsultationViewProps> = ({ 
       physicalExamination: exam,
       provisionalDiagnosis: diagnosis,
       treatmentPlan: plan,
+      doctorName: selectedDoctor, // <-- SAVE SELECTED DOCTOR
       prescriptions: [...existingRx, newRxItem]
     });
   };
 
   const handleRemovePrescription = (rxId: string) => {
     saveConsultation(currentEntry.id, {
+      doctorName: selectedDoctor, // <-- SAVE SELECTED DOCTOR
       prescriptions: existingRx.filter(rx => rx.id !== rxId)
     });
   };
@@ -139,7 +147,8 @@ export const DoctorConsultationView: React.FC<DoctorConsultationViewProps> = ({ 
       historyOfPresentIllness: hpi,
       physicalExamination: exam,
       provisionalDiagnosis: diagnosis,
-      treatmentPlan: plan
+      treatmentPlan: plan,
+      doctorName: selectedDoctor // <-- SAVE SELECTED DOCTOR
     });
   };
 
@@ -169,6 +178,7 @@ export const DoctorConsultationView: React.FC<DoctorConsultationViewProps> = ({ 
 
   const handleConfirmReferral = () => {
     saveConsultation(currentEntry.id, {
+      doctorName: selectedDoctor, // <-- SAVE SELECTED DOCTOR
       referredToHospital: true,
       referralDetails: {
         hospitalName: referralHospital,
@@ -208,6 +218,7 @@ export const DoctorConsultationView: React.FC<DoctorConsultationViewProps> = ({ 
                 setExam(q.consultation?.physicalExamination || '');
                 setDiagnosis(q.consultation?.provisionalDiagnosis || '');
                 setPlan(q.consultation?.treatmentPlan || '');
+                setSelectedDoctor(q.consultation?.doctorName || (doctors[0] ? `${doctors[0].name} (${doctors[0].title})` : ''));
               }}
               className={`flex items-center gap-2 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors cursor-pointer whitespace-nowrap ${
                 isSelected
@@ -413,9 +424,22 @@ export const DoctorConsultationView: React.FC<DoctorConsultationViewProps> = ({ 
                 <h3 className="text-base font-bold text-slate-900">
                   {language === 'am' ? 'የሐኪም ምርመራ ቅጽ (Clinical Encounter)' : 'Clinical OPD Encounter'}
                 </h3>
-                <p className="text-xs text-slate-500">
-                  Dr. Melaku Tefera (MD, Campus Medical Officer) · Mekdela Amba University
-                </p>
+                {/* DYNAMIC DOCTOR SELECTION DROPDOWN */}
+                <div className="flex items-center gap-2 mt-1">
+                  <span className="text-xs text-slate-500">Attending Physician:</span>
+                  <select
+                    value={selectedDoctor}
+                    onChange={(e) => setSelectedDoctor(e.target.value)}
+                    className="rounded border border-slate-200 px-2 py-1 text-xs font-semibold text-teal-900 bg-teal-50 focus:outline-none focus:border-teal-700 cursor-pointer"
+                  >
+                    {doctors.length === 0 && <option value="">Loading doctors...</option>}
+                    {doctors.map(doc => (
+                      <option key={doc.id} value={`${doc.name} (${doc.title})`}>
+                        {doc.name} ({doc.title})
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
 
               <button
