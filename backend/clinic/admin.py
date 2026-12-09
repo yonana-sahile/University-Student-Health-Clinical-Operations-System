@@ -5,6 +5,7 @@ from .models import (
     BloodDonorRecord, AmbulanceUnit
 )
 
+
 @admin.register(Student)
 class StudentAdmin(admin.ModelAdmin):
     list_display = ('studentId', 'fullName', 'department', 'yearOfStudy', 'dormBlock')
